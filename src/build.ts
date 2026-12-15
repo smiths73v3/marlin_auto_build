@@ -21,10 +21,11 @@ export async function processBuild(buildName: string, build: BuildSchema, kind: 
     try {
         await cloneConfig(repo, branch, configPath);
     } catch (e) {
-        if ((<Error>e).message.includes("Could not find remote branch")) {
+        if (e instanceof Error && e.message.includes("Could not find remote branch")) {
             console.warn(chalk.yellow(`Skipping build: Default configurations for ${branch} do not exist.`));
             return;
         }
+        throw e;
     }
 
     const configuration = (await readFile("./dist/current_build/Marlin/Configuration.h", "utf8")).split("\n");
