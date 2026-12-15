@@ -69,9 +69,10 @@ export function runPlatformIO(boardEnv: string) {
             PATH=$PATH:~/.platformio/penv/bin platformio run -e ${boardEnv}
         `);
         //too noicy, keep only stderr
-        // ps.stdout?.on("data", function(d) {
-        //     console.log(d.toString());
-        // });
+        //smiths73v3 - Enable to debug BTT SKR Build failures
+         ps.stdout?.on("data", function(d) {
+             console.log(d.toString());
+         });
         ps.stderr?.on("data", function(d) {
             console.error(d.toString());
         });
