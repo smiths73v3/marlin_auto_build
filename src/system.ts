@@ -1,4 +1,4 @@
-import {exec} from "child_process";
+import {exec, execFile} from "child_process";
 import retry from "p-retry";
 
 export function downloadStable(tag: string) {
@@ -33,14 +33,31 @@ export function downloadNightly() {
 
 export function cloneConfig(repo: string, branch: string, path: string) {
     return retry(() => new Promise<void>(function(resolve, reject) {
-        exec(`cd ./dist/current_build && \
-            git clone -b ${branch} ${repo} --depth 1 __build_configs && \
-            cp ./__build_configs/${path.replace(/ /g, "\\ ")}/* ./Marlin
-        `, function(err) {
+        const cwd = "./dist/current_build";
+
+        execFile("git", [
+            "clone",
+            "-b",
+            branch,
+            repo,
+            "--depth",
+            "1",
+            "__build_configs"
+        ], {cwd}, function(err) {
             if (err) {
                 reject(err);
             } else {
-                resolve();
+                execFile("cp", [
+                    "-R",
+                    `./__build_configs/${path}/.`,
+                    "./Marlin"
+                ], {cwd}, function(copyErr) {
+                    if (copyErr) {
+                        reject(copyErr);
+                    } else {
+                        resolve();
+                    }
+                });
             }
         });
     }), {retries: 3});
