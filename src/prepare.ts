@@ -339,6 +339,7 @@ function mergeCoreProperties(
     base.active = extension.active;
     base.only = extension.only;
     base.board_env = extension.board_env || base.board_env;
+    base.board_name = extension.board_name || base.board_name;
     base.based_on = {
         repo: extension?.based_on?.repo || base?.based_on?.repo,
         path: extension?.based_on?.path || base?.based_on?.path,
