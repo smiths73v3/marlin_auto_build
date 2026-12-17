@@ -202,6 +202,7 @@ async function doBuild(latestVersion: string, kind: "stable" | "nightly", buildD
         const buildPath = await processBuild(buildName, buildDef.build, kind, latestVersion);
         if (!buildPath) continue;
         let filename = buildDef.build.meta[`${kind}_name`]
+            .replace("{{board_name}}", buildDef.build.board_env)
             .replace("{{marlin_version}}", latestVersion)
             .replace("{{current_date}}", currentDate)
             .replace("{{timestamp}}", timestamp.toString())
