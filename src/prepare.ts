@@ -5,7 +5,7 @@ import chalk from "chalk";
 
 const buildSchema = z.object({
     board_env: z.string().min(1),
-    board_name: z.srting().min(1),
+    board_name: z.string().min(1),
     include: z.string().min(1).or(z.array(z.string().min(1))).optional(),
     active: z.boolean().optional(),
     only: z.literal("stable").or(z.literal("nightly")).optional(),
