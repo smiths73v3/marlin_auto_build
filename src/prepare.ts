@@ -63,7 +63,7 @@ type AnyBuildSchema = BuildSchema | ExtendedBuildSchema | PartialBuildSchema;
 
 function resolveAssetName(name: string, build: BuildSchema): string {
     return name
-        .replace(/{{board_name}}/g, build.board_env)
+        .replace(/{{board_name}}/g, build.board_name)
         .replace(/{{marlin_version}}/g, "stable")
         .replace(/{{current_date}}/g, "nightly")
         .replace(/{{timestamp}}/g, "timestamp")
