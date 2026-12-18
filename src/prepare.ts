@@ -61,6 +61,15 @@ type ExtendedBuildSchema = z.infer<typeof extendedBuildSchema>;
 type PartialBuildSchema = z.infer<typeof partialBuildSchema>;
 type AnyBuildSchema = BuildSchema | ExtendedBuildSchema | PartialBuildSchema;
 
+function resolveAssetName(name: string, build: BuildSchema): string {
+    return name
+        .replace(/{{board_name}}/g, build.board_env)
+        .replace(/{{marlin_version}}/g, "stable")
+        .replace(/{{current_date}}/g, "nightly")
+        .replace(/{{timestamp}}/g, "timestamp")
+        .replace(/{{uid}}/g, "uid");
+}
+
 export async function loadBuilds() {
     const builds: string[] = [];
     await getBuildPaths(builds, "./builds");
@@ -160,11 +169,13 @@ export async function loadBuilds() {
 
     //check unique asset names
     for (const build of Object.values(loaded)) {
-        if (Object.values(loaded).filter(l => l.meta.stable_name === build.meta.stable_name).length > 1) {
-            throw new Error(`Asset name ${build.meta.stable_name} is used by more than 1 build`);
+        const stableName = resolveAssetName(build.meta.stable_name, build);
+        const nightlyName = resolveAssetName(build.meta.nightly_name, build);
+        if (Object.values(loaded).filter(l => resolveAssetName(l.meta.stable_name, l) === stableName).length > 1) {
+            throw new Error(`Asset name ${stableName} is used by more than 1 build`);
         }
-        if (Object.values(loaded).filter(l => l.meta.nightly_name === build.meta.nightly_name).length > 1) {
-            throw new Error(`Asset name ${build.meta.nightly_name} is used by more than 1 build`);
+        if (Object.values(loaded).filter(l => resolveAssetName(l.meta.nightly_name, l) === nightlyName).length > 1) {
+            throw new Error(`Asset name ${nightlyName} is used by more than 1 build`);
         }
     }
 
