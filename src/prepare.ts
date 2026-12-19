@@ -1,5 +1,5 @@
 import {readdir, stat} from "fs/promises";
-import {join as pathJoin} from "path";
+import {basename as pathBasename, dirname as pathDirname, join as pathJoin} from "path";
 import * as z from "zod";
 import chalk from "chalk";
 
@@ -68,6 +68,10 @@ function resolveAssetName(name: string, build: BuildSchema): string {
         .replace(/{{current_date}}/g, "nightly")
         .replace(/{{timestamp}}/g, "timestamp")
         .replace(/{{uid}}/g, "uid");
+}
+
+function resolveExtendedBuildName(name: string, boardDir: string): string {
+    return name.replace(/{{board_dir}}/g, boardDir);
 }
 
 export async function loadBuilds() {
@@ -229,6 +233,10 @@ function preparseBuilds(preLoaded: {[key: string]: unknown}): PreParsed {
                 return [buildName, {kind: "partial", build: parsed, name: buildName}];
             } else if (typeof build === "object" && build !== null && "extends" in build) {
                 const parsed = extendedBuildSchema.parse(build);
+                const boardDir = pathBasename(pathDirname(buildName));
+                parsed.extends = Array.isArray(parsed.extends)
+                    ? parsed.extends.map(name => resolveExtendedBuildName(name, boardDir))
+                    : resolveExtendedBuildName(parsed.extends, boardDir);
                 return [buildName, {kind: "extended", build: parsed, name: buildName}];
             } else {
                 const parsed = buildSchema.parse(build);

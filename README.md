@@ -217,6 +217,7 @@ module.exports = {
 ```
 
 This build includes all the changes on our base plus the required changes to enable the [Manual mesh leveling](https://marlinfw.org/docs/gcode/G029-mbl.html) feature of Marlin.
+An `extends` path can use `{{board_dir}}`, which is replaced with the name of the directory containing that build file. For example, `extends: "builds/{{board_dir}}/base.js"` lets builds in different directories select a matching base file.
 
 ### Partials
 
